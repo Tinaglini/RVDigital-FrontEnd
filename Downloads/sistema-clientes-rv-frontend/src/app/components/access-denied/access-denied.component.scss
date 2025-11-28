@@ -1,0 +1,234 @@
+.access-denied-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: var(--bg-primary);
+  padding: var(--space-6);
+  position: relative;
+  overflow: hidden;
+
+  // Animated background patterns
+  &::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(
+      circle at 30% 50%,
+      rgba(var(--error-rgb), 0.08) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      circle at 70% 50%,
+      rgba(var(--error-rgb), 0.08) 0%,
+      transparent 50%
+    );
+    animation: floatBackground 20s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .access-denied-card {
+    position: relative;
+    background: var(--bg-card);
+    border-radius: var(--radius-3xl);
+    padding: var(--space-12) var(--space-10);
+    max-width: 600px;
+    width: 100%;
+    text-align: center;
+    box-shadow: var(--shadow-2xl);
+    border: 1px solid var(--border-light);
+    animation: scaleIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+    .icon-container {
+      display: flex;
+      justify-content: center;
+      margin-bottom: var(--space-8);
+      animation: slideUp 0.6s ease-out 0.2s both;
+
+      .access-denied-icon {
+        width: 120px;
+        height: 120px;
+        padding: var(--space-8);
+        background: var(--error);
+        color: white;
+        stroke-width: 1.5;
+        border-radius: var(--radius-full);
+        box-shadow: 0 8px 24px rgba(var(--error-rgb), 0.3);
+        animation: pulse 3s ease-in-out infinite;
+      }
+    }
+
+    .title {
+      font-size: var(--text-4xl);
+      font-weight: var(--font-extrabold);
+      color: var(--error);
+      margin-bottom: var(--space-4);
+      letter-spacing: -0.02em;
+      animation: slideUp 0.6s ease-out 0.3s both;
+    }
+
+    .message {
+      font-size: var(--text-xl);
+      color: var(--text-secondary);
+      line-height: var(--leading-relaxed);
+      margin-bottom: var(--space-4);
+      animation: slideUp 0.6s ease-out 0.4s both;
+      font-weight: var(--font-medium);
+    }
+
+    .submessage {
+      font-size: var(--text-base);
+      color: var(--text-tertiary);
+      line-height: var(--leading-relaxed);
+      margin-bottom: var(--space-10);
+      max-width: 480px;
+      margin-left: auto;
+      margin-right: auto;
+      animation: slideUp 0.6s ease-out 0.5s both;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      animation: slideUp 0.6s ease-out 0.6s both;
+
+      .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-3);
+        padding: var(--space-4) var(--space-8);
+        border: none;
+        border-radius: var(--radius-xl);
+        font-size: var(--text-base);
+        font-weight: var(--font-semibold);
+        cursor: pointer;
+        transition: all var(--transition-normal);
+        position: relative;
+        overflow: hidden;
+
+        .btn-icon {
+          width: 20px;
+          height: 20px;
+          stroke-width: 2;
+        }
+
+        &:focus {
+          outline: none;
+          box-shadow: 0 0 0 4px rgba(var(--primary-rgb), 0.2);
+        }
+
+        &:active {
+          transform: scale(0.98);
+        }
+
+        // Shimmer effect
+        &::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: -100%;
+          width: 100%;
+          height: 100%;
+          background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(255, 255, 255, 0.2),
+            transparent
+          );
+          transition: left 0.5s;
+        }
+
+        &:hover::before {
+          left: 100%;
+        }
+      }
+
+      .btn-primary {
+        background: var(--gradient-primary);
+        color: var(--text-on-primary);
+        box-shadow: var(--shadow-primary);
+
+        &:hover {
+          transform: translateY(-2px);
+          box-shadow: var(--shadow-xl);
+        }
+      }
+
+      .btn-secondary {
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        border: 2px solid var(--border-medium);
+
+        &:hover {
+          background: var(--bg-active);
+          border-color: var(--border-dark);
+          transform: translateY(-2px);
+          box-shadow: var(--shadow-md);
+        }
+      }
+    }
+
+    .error-code {
+      display: inline-block;
+      margin-top: var(--space-8);
+      padding: var(--space-3) var(--space-5);
+      background: rgba(var(--error-rgb), 0.1);
+      color: var(--error);
+      border-radius: var(--radius-full);
+      font-size: var(--text-sm);
+      font-weight: var(--font-bold);
+      font-family: var(--font-mono);
+      border: 1px solid rgba(var(--error-rgb), 0.2);
+      animation: slideUp 0.6s ease-out 0.7s both;
+    }
+  }
+
+  // Responsive Design
+  @media (max-width: 640px) {
+    padding: var(--space-4);
+
+    .access-denied-card {
+      padding: var(--space-8) var(--space-6);
+
+      .icon-container .access-denied-icon {
+        width: 100px;
+        height: 100px;
+        padding: var(--space-6);
+      }
+
+      .title {
+        font-size: var(--text-3xl);
+      }
+
+      .message {
+        font-size: var(--text-lg);
+      }
+
+      .submessage {
+        font-size: var(--text-sm);
+      }
+
+      .actions .btn {
+        padding: var(--space-3) var(--space-6);
+        font-size: var(--text-sm);
+      }
+    }
+  }
+}
+
+@keyframes floatBackground {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(30px, -30px) scale(1.1);
+  }
+  66% {
+    transform: translate(-20px, 20px) scale(0.9);
+  }
+}
