@@ -1,0 +1,383 @@
+<div class="cliente-list-container">
+  <!-- Card Container -->
+  <div class="card-wrapper">
+    <!-- Header -->
+    <div class="header-section">
+      <div class="header-info">
+        <h3 class="title">Lista de Clientes</h3>
+        <p class="subtitle">Gerencie os clientes cadastrados no sistema.</p>
+      </div>
+      <div class="header-actions">
+        <!-- Botão Exportar -->
+        <button
+          (click)="exportar()"
+          class="btn-export"
+          title="Exportar dados">
+          <lucide-icon [img]="Download" [size]="20"></lucide-icon>
+          <span>Exportar</span>
+        </button>
+        <!-- Botão Novo Cliente -->
+        <button
+          (click)="abrirModalCriar()"
+          class="btn-primary">
+          <lucide-icon [img]="Plus" [size]="20"></lucide-icon>
+          <span>Novo Cliente</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search and Filter Bar -->
+    <div class="search-filter-section">
+      <div class="search-filter-content">
+        <!-- Campo de Busca -->
+        <div class="search-box">
+          <div class="search-icon">
+            <lucide-icon [img]="Search" [size]="20"></lucide-icon>
+          </div>
+          <input
+            type="text"
+            placeholder="Buscar cliente..."
+            [(ngModel)]="termoBusca"
+            (ngModelChange)="aplicarFiltros()"
+            class="search-input"
+          />
+        </div>
+
+        <!-- Botão Filtro -->
+        <div class="filter-dropdown-wrapper relative">
+          <button
+            (click)="toggleFiltro(); $event.stopPropagation()"
+            class="btn-filter"
+            title="Filtros avançados">
+            <lucide-icon [img]="SlidersHorizontal" [size]="20"></lucide-icon>
+            <span>Filtrar</span>
+          </button>
+
+          <!-- Dropdown de Filtro -->
+          <div *ngIf="mostrarFiltro" class="filter-dropdown" (click)="$event.stopPropagation()">
+            <div class="filter-group">
+              <label class="filter-label">Status</label>
+              <select
+                [(ngModel)]="filtroStatus"
+                class="filter-select">
+                <option value="">Todos</option>
+                <option value="ativo">Ativo</option>
+                <option value="inativo">Inativo</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label class="filter-label">Tipo</label>
+              <select
+                [(ngModel)]="filtroTipo"
+                class="filter-select">
+                <option value="">Todos</option>
+                <option value="pf">Pessoa Física</option>
+                <option value="pj">Pessoa Jurídica</option>
+              </select>
+            </div>
+            <button
+              (click)="aplicarFiltroDropdown()"
+              class="btn-apply-filter">
+              Aplicar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-state">
+      <div class="loading-spinner"></div>
+      <p>Carregando clientes...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading && clientesPaginados.length === 0" class="empty-state">
+      <div class="empty-icon">📋</div>
+      <h3>Nenhum cliente encontrado</h3>
+      <p>{{ clientes.length === 0 ? 'Você ainda não possui clientes cadastrados.' : 'Não há clientes que correspondam aos filtros selecionados.' }}</p>
+
+      <button *ngIf="clientes.length === 0" (click)="abrirModalCriar()" class="btn-primary">
+        <lucide-icon [img]="Plus" [size]="20"></lucide-icon>
+        <span>Cadastrar Primeiro Cliente</span>
+      </button>
+
+      <button *ngIf="clientes.length > 0" (click)="limparFiltros()" class="btn-secondary">
+        <span>Limpar Filtros</span>
+      </button>
+    </div>
+
+    <!-- Tabela -->
+    <div *ngIf="!loading && clientesPaginados.length > 0" class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <!-- Checkbox All -->
+            <th class="col-checkbox">
+              <label class="checkbox-wrapper">
+                <input
+                  type="checkbox"
+                  class="checkbox-input"
+                  (change)="toggleSelecionarTodos()"
+                  [checked]="todosSelecionados()"
+                />
+                <span
+                  class="checkbox-custom"
+                  [class.checked]="todosSelecionados()">
+                  <lucide-icon
+                    *ngIf="todosSelecionados()"
+                    [img]="Check"
+                    [size]="14"
+                  ></lucide-icon>
+                </span>
+              </label>
+            </th>
+
+            <!-- Coluna Cliente -->
+            <th
+              (click)="ordenarPor('nome')"
+              class="col-sortable">
+              <div class="th-content">
+                <span class="th-label">Cliente</span>
+                <div class="sort-icons">
+                  <lucide-icon
+                    [img]="ChevronUp"
+                    [size]="10"
+                    [class.active]="ordenacao.coluna === 'nome' && ordenacao.direcao === 'asc'"
+                  ></lucide-icon>
+                  <lucide-icon
+                    [img]="ChevronDown"
+                    [size]="10"
+                    [class.active]="ordenacao.coluna === 'nome' && ordenacao.direcao === 'desc'"
+                  ></lucide-icon>
+                </div>
+              </div>
+            </th>
+
+            <!-- Coluna Email -->
+            <th
+              (click)="ordenarPor('email')"
+              class="col-sortable">
+              <div class="th-content">
+                <span class="th-label">Email</span>
+                <div class="sort-icons">
+                  <lucide-icon
+                    [img]="ChevronUp"
+                    [size]="10"
+                    [class.active]="ordenacao.coluna === 'email' && ordenacao.direcao === 'asc'"
+                  ></lucide-icon>
+                  <lucide-icon
+                    [img]="ChevronDown"
+                    [size]="10"
+                    [class.active]="ordenacao.coluna === 'email' && ordenacao.direcao === 'desc'"
+                  ></lucide-icon>
+                </div>
+              </div>
+            </th>
+
+            <!-- Coluna Telefone -->
+            <th>
+              <span class="th-label">Telefone</span>
+            </th>
+
+            <!-- Coluna Tipo -->
+            <th>
+              <span class="th-label">Tipo</span>
+            </th>
+
+            <!-- Coluna Status -->
+            <th>
+              <span class="th-label">Status</span>
+            </th>
+
+            <!-- Coluna CPF -->
+            <th
+              (click)="ordenarPor('dataCadastro')"
+              class="col-sortable">
+              <div class="th-content">
+                <span class="th-label">CPF</span>
+                <div class="sort-icons">
+                  <lucide-icon
+                    [img]="ChevronUp"
+                    [size]="10"
+                    [class.active]="ordenacao.coluna === 'dataCadastro' && ordenacao.direcao === 'asc'"
+                  ></lucide-icon>
+                  <lucide-icon
+                    [img]="ChevronDown"
+                    [size]="10"
+                    [class.active]="ordenacao.coluna === 'dataCadastro' && ordenacao.direcao === 'desc'"
+                  ></lucide-icon>
+                </div>
+              </div>
+            </th>
+
+            <!-- Coluna Ações -->
+            <th class="col-actions">
+              <span class="sr-only">Ações</span>
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr
+            *ngFor="let cliente of clientesPaginados"
+            class="table-row">
+            <!-- Checkbox -->
+            <td class="col-checkbox">
+              <label class="checkbox-wrapper">
+                <input
+                  type="checkbox"
+                  class="checkbox-input"
+                  [checked]="selecionados.includes(cliente.id!)"
+                  (change)="toggleSelecao(cliente.id)"
+                />
+                <span
+                  class="checkbox-custom"
+                  [class.checked]="selecionados.includes(cliente.id!)">
+                  <lucide-icon
+                    *ngIf="selecionados.includes(cliente.id!)"
+                    [img]="Check"
+                    [size]="14"
+                  ></lucide-icon>
+                </span>
+              </label>
+            </td>
+
+            <!-- Nome + Avatar -->
+            <td>
+              <div class="client-info">
+                <div class="client-avatar">
+                  <span>{{ cliente.nome | iniciais }}</span>
+                </div>
+                <span class="client-name">{{ cliente.nome }}</span>
+              </div>
+            </td>
+
+            <!-- Email -->
+            <td>
+              <span class="text-muted">{{ cliente.email || '-' }}</span>
+            </td>
+
+            <!-- Telefone -->
+            <td>
+              <span class="text-muted">{{ cliente.telefone || '-' }}</span>
+            </td>
+
+            <!-- Tipo -->
+            <td>
+              <span class="text-muted">{{ getTipoCliente(cliente) }}</span>
+            </td>
+
+            <!-- Status Badge -->
+            <td>
+              <span
+                class="status-badge"
+                [class.status-active]="cliente.ativo"
+                [class.status-inactive]="!cliente.ativo">
+                {{ cliente.ativo ? 'Ativo' : 'Inativo' }}
+              </span>
+            </td>
+
+            <!-- CPF -->
+            <td>
+              <span class="text-muted">{{ cliente.cpf }}</span>
+            </td>
+
+            <!-- Ações Dropdown -->
+            <td class="col-actions">
+              <div class="actions-dropdown-wrapper relative">
+                <button
+                  (click)="toggleMenuAcoes(cliente.id); $event.stopPropagation()"
+                  class="btn-actions"
+                  title="Mais ações">
+                  <lucide-icon [img]="MoreHorizontal" [size]="20"></lucide-icon>
+                </button>
+
+                <!-- Dropdown Menu -->
+                <div
+                  *ngIf="menuAcoesAberto === cliente.id"
+                  class="actions-dropdown"
+                  (click)="$event.stopPropagation()">
+                  <button
+                    (click)="verDetalhes(cliente.id)"
+                    class="dropdown-item">
+                    <lucide-icon [img]="Eye" [size]="16"></lucide-icon>
+                    <span>Ver Detalhes</span>
+                  </button>
+                  <button
+                    (click)="editar(cliente.id)"
+                    class="dropdown-item">
+                    <lucide-icon [img]="Edit" [size]="16"></lucide-icon>
+                    <span>Editar</span>
+                  </button>
+                  <button
+                    (click)="excluir(cliente.id)"
+                    class="dropdown-item danger">
+                    <lucide-icon [img]="Trash2" [size]="16"></lucide-icon>
+                    <span>Excluir</span>
+                  </button>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Paginação -->
+    <div *ngIf="!loading && clientesPaginados.length > 0" class="pagination-section">
+      <!-- Info -->
+      <div class="pagination-info">
+        <span>
+          Mostrando <strong>{{ itemInicial }}</strong> a <strong>{{ itemFinal }}</strong> de <strong>{{ totalClientes }}</strong>
+        </span>
+      </div>
+
+      <!-- Controles -->
+      <div class="pagination-controls">
+        <!-- Botão Anterior -->
+        <button
+          (click)="paginaAnterior()"
+          [disabled]="paginaAtual === 1"
+          class="btn-pagination"
+          title="Página anterior">
+          <lucide-icon [img]="ChevronLeft" [size]="20"></lucide-icon>
+        </button>
+
+        <!-- Números de Página (Desktop) -->
+        <div class="page-numbers">
+          <button
+            *ngFor="let pagina of paginas"
+            (click)="irParaPagina(pagina)"
+            class="btn-page"
+            [class.active]="paginaAtual === pagina">
+            {{ pagina }}
+          </button>
+        </div>
+
+        <!-- Info Mobile -->
+        <span class="page-info-mobile">
+          Página {{ paginaAtual }} de {{ totalPaginas }}
+        </span>
+
+        <!-- Botão Próximo -->
+        <button
+          (click)="proximaPagina()"
+          [disabled]="paginaAtual === totalPaginas"
+          class="btn-pagination"
+          title="Próxima página">
+          <lucide-icon [img]="ChevronRight" [size]="20"></lucide-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⭐ MODAL - Cliente ⭐ -->
+  <app-cliente-modal
+    [aberto]="modalAberto"
+    [modo]="modalModo"
+    [cliente]="clienteSelecionado"
+    (fecharModal)="fecharModal()"
+    (salvarCliente)="salvarCliente($event)"
+  ></app-cliente-modal>
+</div>
