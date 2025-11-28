@@ -1,0 +1,224 @@
+<div class="item-list">
+  <!-- Header da página com novo padrão -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1>Itens de Contrato</h1>
+      <span class="subtitle">Gestão completa de itens de contrato</span>
+    </div>
+    <!-- Nota: Itens geralmente são criados via contrato, sem botão "novo" separado -->
+  </div>
+
+  <!-- Card de Filtros com novo padrão -->
+  <div class="filter-bar">
+    <div class="filter-content">
+      <!-- Campo de filtro por contrato -->
+      <div class="input-group">
+        <label>Filtrar por contrato</label>
+        <div class="input-wrapper">
+          <select
+            class="input-field"
+            [(ngModel)]="contratoSelecionado"
+            (change)="filtrarPorContrato()">
+            <option [value]="null">Todos os contratos</option>
+            @for (contrato of contratos; track contrato.id) {
+              <option [value]="contrato.id">Contrato #{{ contrato.id }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <!-- Campo de busca por serviço -->
+      <div class="input-group">
+        <label>Buscar por serviço</label>
+        <div class="input-wrapper">
+          <input
+            type="text"
+            class="input-field"
+            [(ngModel)]="filtroServico"
+            (keyup.enter)="buscarPorServico()"
+            (input)="aplicarFiltros()"
+            placeholder="Digite o nome do serviço">
+        </div>
+      </div>
+
+      <!-- Botões de ação -->
+      <div class="btn-group">
+        <button class="btn btn-primary" (click)="filtrar()">
+          <span>Filtrar</span>
+        </button>
+
+        <button class="btn btn-secondary" (click)="limparFiltros()">
+          <span>Limpar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contador de resultados -->
+  <div class="resultados-info">
+    <span class="text-secondary">{{ contadorResultados }}</span>
+  </div>
+
+  <!-- Tabela de resultados com novo padrão -->
+  <div class="table-container">
+    @if (loading) {
+      <div class="loading-state">
+        <div class="loading-spinner"></div>
+        <p>Carregando itens...</p>
+      </div>
+    } @else if (itensFiltrados.length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">📦</div>
+        <h3>Nenhum item encontrado</h3>
+        <p>{{ itens.length === 0 ? 'Não há itens cadastrados.' : 'Não há itens que correspondam aos filtros selecionados.' }}</p>
+        
+        @if (itens.length === 0) {
+          <!-- Se não há itens no total -->
+          <p class="empty-subtitle">Itens são criados através dos contratos</p>
+        } @else {
+          <!-- Se há itens mas filtro não encontrou -->
+          <button class="btn-limpar" (click)="limparFiltros()">
+            <span>Limpar Filtros</span>
+          </button>
+        }
+      </div>
+    } @else {
+      <!-- Tabela Desktop -->
+      <div class="tabela-desktop">
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th class="col-id">
+                <div class="th-content">
+                  <span>ID</span>
+                </div>
+              </th>
+              <th class="col-contrato">
+                <div class="th-content">
+                  <span>Contrato</span>
+                </div>
+              </th>
+              <th class="col-servico">
+                <div class="th-content">
+                  <span>Serviço</span>
+                </div>
+              </th>
+              <th class="col-quantidade">
+                <div class="th-content">
+                  <span>Quantidade</span>
+                </div>
+              </th>
+              <th class="col-valor">
+                <div class="th-content">
+                  <span>Valor Unit.</span>
+                </div>
+              </th>
+              <th class="col-desconto">
+                <div class="th-content">
+                  <span>Desconto</span>
+                </div>
+              </th>
+              <th class="col-valor-final">
+                <div class="th-content">
+                  <span>Valor Final</span>
+                </div>
+              </th>
+              <th class="col-actions">
+                <div class="th-content">
+                  <span>Ações</span>
+                </div>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of itensFiltrados; track item.id) {
+              <tr class="tabela-row">
+                <td class="col-id">
+                  <span class="id-badge">{{ item.id }}</span>
+                </td>
+                <td class="col-contrato">
+                  <div class="item-contrato">
+                    <strong>#{{ getContratoId(item) }}</strong>
+                  </div>
+                </td>
+                <td class="col-servico">
+                  <span class="servico-texto">{{ getServicoNome(item) }}</span>
+                </td>
+                <td class="col-quantidade">
+                  <span class="quantidade-texto">{{ item.quantidade }}</span>
+                </td>
+                <td class="col-valor">
+                  <span class="valor-texto">{{ formatarValor(item.valor) }}</span>
+                </td>
+                <td class="col-desconto">
+                  <span class="desconto-texto">{{ formatarValor(item.desconto) }}</span>
+                </td>
+                <td class="col-valor-final">
+                  <span class="valor-final-texto">{{ formatarValor(calcularValorFinal(item)) }}</span>
+                </td>
+                <td class="col-actions">
+                  <div class="action-buttons">
+                    <button class="btn-action btn-excluir" 
+                            (click)="confirmarExclusao(item)"
+                            title="Excluir item do contrato"
+                            attr.aria-label="Excluir item {{ item.id }}">
+                      <span class="action-text">Excluir</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Cards Mobile -->
+      <div class="cards-mobile">
+        @for (item of itensFiltrados; track item.id) {
+          <div class="item-card">
+            <div class="card-header">
+              <div class="item-info">
+                <span class="id-badge">{{ item.id }}</span>
+                <h4 class="item-contrato">Contrato #{{ getContratoId(item) }}</h4>
+              </div>
+              <div class="valor-badge">
+                <span>{{ formatarValor(calcularValorFinal(item)) }}</span>
+              </div>
+            </div>
+            
+            <div class="card-body">
+              <div class="info-item">
+                <span class="label">Serviço:</span>
+                <span class="value">{{ getServicoNome(item) }}</span>
+              </div>
+              
+              <div class="info-item">
+                <span class="label">Quantidade:</span>
+                <span class="value">{{ item.quantidade }}</span>
+              </div>
+              
+              <div class="info-item">
+                <span class="label">Valor Unitário:</span>
+                <span class="value">{{ formatarValor(item.valor) }}</span>
+              </div>
+              
+              @if (item.desconto && item.desconto > 0) {
+                <div class="info-item">
+                  <span class="label">Desconto:</span>
+                  <span class="value desconto">{{ formatarValor(item.desconto) }}</span>
+                </div>
+              }
+            </div>
+            
+            <div class="card-footer">
+              <button class="btn-action btn-excluir" 
+                      (click)="confirmarExclusao(item)">
+                <span>Excluir</span>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>
