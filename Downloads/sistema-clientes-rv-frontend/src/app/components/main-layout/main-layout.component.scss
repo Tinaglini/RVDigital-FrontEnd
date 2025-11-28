@@ -1,0 +1,35 @@
+/* Main Layout - Usando Paleta Oficial RV Digital */
+
+.main-layout {
+  min-height: 100vh;
+  background: var(--background);
+  display: flex;
+}
+
+.content {
+  flex: 1;
+  margin-left: 16rem; // 256px - Sidebar expandida
+  padding: var(--space-8) var(--space-6);
+  transition: margin-left var(--transition-normal), width var(--transition-normal);
+  min-height: 100vh;
+  width: calc(100% - 16rem);
+  max-width: 100%;
+  overflow-x: hidden;
+  box-sizing: border-box;
+
+  &.sidebar-colapsada {
+    margin-left: 4rem; // 64px - Sidebar colapsada
+    width: calc(100% - 4rem);
+  }
+
+  @media (max-width: 768px) {
+    margin-left: 0;
+    width: 100%;
+    padding: var(--space-4);
+
+    &.sidebar-colapsada {
+      margin-left: 0;
+      width: 100%;
+    }
+  }
+}
