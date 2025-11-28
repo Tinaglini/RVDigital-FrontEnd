@@ -1,0 +1,150 @@
+<div class="dashboard">
+  <!-- Cabeçalho -->
+  <div class="dashboard-header">
+    <div class="header-info">
+      <h1>Painel</h1>
+      <p>Bem-vindo de volta ao seu painel</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-icon notification">
+        <lucide-icon [img]="Bell"></lucide-icon>
+        <span class="notification-badge"></span>
+      </button>
+      <button class="btn-icon">
+        <lucide-icon [img]="Users"></lucide-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Grid de Estatísticas -->
+  <div class="stats-grid">
+    @for (stat of estatisticas; track stat.titulo) {
+      <a [routerLink]="stat.link" class="stat-card">
+        <div class="card-header">
+          <div class="icon-container" [ngClass]="stat.corIcone">
+            <lucide-icon [img]="stat.icone"></lucide-icon>
+          </div>
+          <lucide-icon [img]="TrendingUp" class="trending-icon"></lucide-icon>
+        </div>
+        <h3>{{ stat.titulo }}</h3>
+        <p class="stat-value">
+          @if (loading) {
+            <span class="loading-shimmer">--</span>
+          } @else {
+            {{ stat.valor }}
+          }
+        </p>
+        <p class="stat-variation">{{ stat.variacao }}</p>
+      </a>
+    }
+  </div>
+
+  <!-- Grid de Conteúdo Principal -->
+  <div class="content-grid">
+    <!-- Atividade Recente -->
+    <div class="activity-card">
+      <div class="card-title">
+        <h3>Atividade Recente</h3>
+        <button class="btn-link">Ver tudo</button>
+      </div>
+      <div class="activity-list">
+        @for (atividade of atividades; track atividade.titulo) {
+          <div class="activity-item">
+            <div class="activity-icon" [ngClass]="atividade.cor">
+              <lucide-icon [img]="atividade.icone"></lucide-icon>
+            </div>
+            <div class="activity-info">
+              <p class="activity-title">{{ atividade.titulo }}</p>
+              <p class="activity-description">{{ atividade.descricao }}</p>
+            </div>
+            <div class="activity-time">{{ atividade.tempo }}</div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Coluna Lateral -->
+    <div class="sidebar-column">
+      <!-- Estatísticas Rápidas -->
+      <div class="quick-stats-card">
+        <h3>Estatísticas Rápidas</h3>
+        <div class="stats-list">
+          <!-- Taxa de Conversão -->
+          <div class="stat-item">
+            <span class="label">Taxa de Conversão</span>
+            <span class="value">3.2%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress azul" style="width: 32%"></div>
+          </div>
+
+          <!-- Taxa de Retenção -->
+          <div class="stat-item">
+            <span class="label">Taxa de Retenção</span>
+            <span class="value">85%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress verde" style="width: 85%"></div>
+          </div>
+
+          <!-- Crescimento -->
+          <div class="stat-item">
+            <span class="label">Crescimento</span>
+            <span class="value">12%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress roxo" style="width: 72%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Serviços -->
+      <div class="top-products-card">
+        <h3>Serviços Principais</h3>
+        @if (produtosTop.length > 0) {
+          <div class="products-list">
+            @for (produto of produtosTop; track produto.nome) {
+              <div class="product-item">
+                <span class="product-name">{{ produto.nome }}</span>
+                <span class="product-price">R$ {{ produto.valor.toFixed(2) }}</span>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="empty-message">Nenhum serviço cadastrado</p>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Ações Rápidas -->
+  <div class="quick-actions-card">
+    <h2>Ações Rápidas</h2>
+    <div class="actions-grid">
+      <a routerLink="/clientes/novo" class="action-card">
+        <div class="action-icon azul">
+          <lucide-icon [img]="Plus"></lucide-icon>
+        </div>
+        <span>Novo Cliente</span>
+      </a>
+      <a routerLink="/contratos/novo" class="action-card">
+        <div class="action-icon verde">
+          <lucide-icon [img]="FileText"></lucide-icon>
+        </div>
+        <span>Novo Contrato</span>
+      </a>
+      <a routerLink="/servicos/novo" class="action-card">
+        <div class="action-icon roxo">
+          <lucide-icon [img]="Settings"></lucide-icon>
+        </div>
+        <span>Novo Serviço</span>
+      </a>
+      <a routerLink="/categorias/novo" class="action-card">
+        <div class="action-icon laranja">
+          <lucide-icon [img]="Tag"></lucide-icon>
+        </div>
+        <span>Nova Categoria</span>
+      </a>
+    </div>
+  </div>
+</div>
